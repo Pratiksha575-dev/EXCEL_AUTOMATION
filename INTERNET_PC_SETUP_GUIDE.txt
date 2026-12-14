@@ -1,0 +1,151 @@
+HRAG - INTERNET PC SETUP STEPS
+==============================
+
+
+STEP 1: REMOVE OLD NODE.JS (IF ANOTHER VERSION IS INSTALLED)
+------------------------------------------------------------
+1. Check current Node.js in PowerShell:
+       node -v
+       where.exe node
+
+2. If an unwanted version is installed, uninstall it:
+   - Settings (Win + I) > Apps > Installed apps > Node.js > Uninstall
+   OR in PowerShell:
+       winget uninstall OpenJS.NodeJS
+       winget uninstall OpenJS.NodeJS.LTS
+   - If C:\Program Files\nodejs still exists, delete it.
+   - Close PowerShell.
+
+
+STEP 2: INSTALL PREREQUISITES
+-----------------------------
+Install these 4 programs on the PC:
+
+1. Python 3.12 (64-bit, NOT 3.13)
+   - Tick "Add python.exe to PATH" during installation.
+
+2. PostgreSQL 16
+   - Keep default port 5432.
+   - Write down the password you choose for "postgres".
+   - Untick "Stack Builder" at the end.
+
+3. Ollama
+   - Install and make sure it is running (llama icon in system tray).
+
+4. Node.js 22 LTS (recommended; or Node 20.20)
+   - Run the installer, then CLOSE and reopen PowerShell.
+
+Verify all 4 in a NEW PowerShell window:
+    py -3.12 --version
+    psql --version
+    ollama --version
+    node -v
+
+
+STEP 3: UNZIP THE PROJECT
+-------------------------
+Extract the project zip to a folder (for example C:\HRAG\HRAG_project).
+Open PowerShell and go into that folder:
+
+    cd C:\HRAG\HRAG_project
+
+
+STEP 4: DOWNLOAD THE AI MODELS
+------------------------------
+Make sure Ollama is running, then run in PowerShell:
+
+    ollama pull nomic-embed-text
+    ollama pull llama3.2
+    ollama pull llava:7b
+    ollama pull qwen3.5:4b
+    ollama pull qwen3.5:9b
+
+Verify all models are installed:
+
+    ollama list
+
+
+STEP 5: RUN PROJECT SETUP
+-------------------------
+From the project root folder (C:\HRAG\HRAG_project), run:
+
+    powershell -ExecutionPolicy Bypass -File scripts\setup_dev.ps1
+
+- Enter your PostgreSQL "postgres" password when asked.
+- Enter a password (8+ characters) for the sample accounts when asked.
+- Wait for it to finish (.venv, .env, databases, NIART sample data, frontend build).
+
+(Optional: to start with an empty database and only an "hq" admin account
+instead of the NIART sample data, run:)
+    powershell -ExecutionPolicy Bypass -File scripts\setup_dev.ps1 -Sample none
+
+
+STEP 6: CHOOSE ACTIVE CHAT MODEL (OPTIONAL)
+-------------------------------------------
+- Vision model (HRAG_VISION_MODEL) defaults to llava:7b automatically.
+- setup_dev.ps1 sets HRAG_CHAT_MODEL=llama3.2 in .env.
+- To switch to qwen3.5:4b or qwen3.5:9b, run:
+      HRAG_model.bat
+  (or edit HRAG_CHAT_MODEL=... in .env).
+- If using qwen3.5:9b on a GPU, you can also add to .env:
+      HRAG_NUM_CTX=8192
+      HRAG_DETAIL_TOKENS=1200
+
+
+STEP 7: RUN THE PROJECT
+-----------------------
+1. Make sure Ollama is running (llama icon near the clock) and PostgreSQL is running.
+2. Double-click start_backend.bat and keep the window open.
+   Check in browser: http://localhost:8000/health  ->  {"status":"ok"}
+3. Double-click start_frontend.bat to launch the app.
+   When asked for the server address, enter:  http://localhost:8000
+
+(Optional) To build standalone Windows .exe files in frontend\release\:
+   Double-click BUILD_CLIENT.bat
+
+
+--------------------------------------------------------------------------------
+FILES YOU CAN DELETE FROM THE REPO (OUTDATED / NOT NEEDED)
+--------------------------------------------------------------------------------
+
+A) Safe to delete right away (old one-off updates, unused Docker, demo logs):
+   - HRAG_update.bat
+   - HRAG_update_v2.bat
+   - HRAG_update_v3.bat
+   - HRAG_update_v4.bat
+   - GUIDE_2026-12-09.txt
+   - GUIDE_2026-12-10.txt
+   - GUIDE_2026-12-11.txt
+   - FINAL_update_11_12\           (folder)
+   - FINAL_update_11_12.zip
+   - HRAG_drdo_test_files.zip      (test files are already in data\drdo\)
+   - HRAG_make_exe.bat             (superseded by BUILD_CLIENT.bat)
+   - HRAG_demo_report.txt          (generated log from a past demo run)
+   - HRAG_demo_steps.txt           (generated log from a past demo run)
+   - docker-compose.yml            (unused; HRAG uses native PostgreSQL)
+   - SETUP_GUIDE.txt               (optional/redundant: older offline guide,
+                                    replaced by INSTALL_GUIDE.txt)
+   - offline_files\                (downloaded/incomplete installers & cache;
+                                    safe to delete if not building an offline USB)
+
+B) Useful for other users / offline PCs (delete ONLY if never deploying offline):
+   - INSTALL_GUIDE.txt             (fresh install on an offline PC via USB)
+   - UPDATE_GUIDE.txt              (updating an existing offline PC with new code)
+   - DOWNLOAD.bat, INSTALL.bat, HRAG_ai_setup.bat
+   - scripts\download_requirements.ps1
+   - scripts\fetch_installers.ps1
+   - scripts\install_offline.ps1
+   - scripts\make_offline_bundle.ps1
+   - scripts\setup_offline.ps1
+   - scripts\make_update_zip.ps1
+   - scripts\apply_update.ps1
+   - scripts\make_build_kit.ps1
+
+C) KEEP (needed to set up, run, manage, or build the app):
+   - backend\, frontend\, db\, data\, docs\, README.md, .env.example,
+     INTERNET_PC_SETUP_GUIDE.txt
+   - start_backend.bat, start_frontend.bat, BUILD_CLIENT.bat
+   - HRAG_model.bat, HRAG_demo.bat, HRAG_compare_models.bat
+   - scripts\setup_dev.ps1, scripts\build_client_exe.ps1, scripts\model.py,
+     scripts\allow_lan.ps1, scripts\backup_database.ps1
+
